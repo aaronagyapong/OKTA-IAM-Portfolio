@@ -65,47 +65,47 @@ Captured from org `integrator-5832766` on 2026-11-30, straight from the live Adm
 ### Screenshot 1: Admin Console dashboard
 Confirms you're signed in to the right org. The sidebar (not visible in this crop) shows the Integrator Free plan's 10-active-user limit; the Overview tile here shows 6 active users at capture time.
 
-<img width="1456" alt="Admin Console dashboard" src="images-powershell-lab/01-dashboard.jpg" />
+<img width="1456" alt="Admin Console dashboard" src="images/01-dashboard.jpg" />
 
 ### Screenshot 2: Directory > People
 Where the lab users appear. Names, usernames, and email addresses are blurred.
 
-<img width="1456" alt="Directory - People" src="images-powershell-lab/02-directory-people.jpg" />
+<img width="1456" alt="Directory - People" src="images/02-directory-people.jpg" />
 
 ### Screenshot 3: Directory > Groups
 Lab groups are prefixed `LAB-` (Lab B); the JML-Role- groups here are managed by the group rules used in the other lab in this portfolio. The teardown script only ever touches `LAB-`-prefixed groups.
 
-<img width="1456" alt="Directory - Groups" src="images-powershell-lab/03-directory-groups.jpg" />
+<img width="1456" alt="Directory - Groups" src="images/03-directory-groups.jpg" />
 
 ### Screenshot 4: Security > Networks
 Optional but recommended: create an IP zone and restrict the API token to it.
 
-<img width="1456" alt="Security - Networks" src="images-powershell-lab/04-security-networks.jpg" />
+<img width="1456" alt="Security - Networks" src="images/04-security-networks.jpg" />
 
 ### Screenshot 5: Security > API > Tokens
 Click **Create token**. (Shown here with zero tokens in the org at capture time.)
 
-<img width="1456" alt="Security - API - Tokens" src="images-powershell-lab/05-security-api-tokens.jpg" />
+<img width="1456" alt="Security - API - Tokens" src="images/05-security-api-tokens.jpg" />
 
 ### Screenshot 6: Create token dialog
 Name it `okta-ps-lab` and choose your network zone. The token is shown once, so paste it straight into PowerShell. This dialog was cancelled, not submitted.
 
-<img width="1456" alt="Create token dialog" src="images-powershell-lab/06-create-token-dialog.jpg" />
+<img width="1456" alt="Create token dialog" src="images/06-create-token-dialog.jpg" />
 
 ### Screenshot 7: Applications
 For key rotation, start a service app with **Create App Integration**.
 
-<img width="1456" alt="Applications" src="images-powershell-lab/07-applications.jpg" />
+<img width="1456" alt="Applications" src="images/07-applications.jpg" />
 
 ### Screenshot 8: Create app integration > API Services
 Choose **API Services**, then **Next**. Name it `okta-ps-lab-svc`. This dialog was also cancelled, not submitted.
 
-<img width="1456" alt="Create app integration - API Services" src="images-powershell-lab/08-create-app-integration-api-services.jpg" />
+<img width="1456" alt="Create app integration - API Services" src="images/08-create-app-integration-api-services.jpg" />
 
 ### Screenshot 9: Security > Administrators
 Assign the service app an admin role on the **Admins** tab.
 
-<img width="1456" alt="Security - Administrators" src="images-powershell-lab/09-security-administrators.jpg" />
+<img width="1456" alt="Security - Administrators" src="images/09-security-administrators.jpg" />
 
 ## Token rotation, honestly
 * Okta cannot create or list SSWS tokens through the public API - token management there is console/internal-API only. `-Mode SwapSsws` therefore expects *you* to create the new token in the console; it then proves the new token authenticates (`GET /api/v1/users/me`), confirms it isn't identical to the one currently configured, and tells you plainly that revoking the OLD token is a manual step - this script will not guess which token to revoke, because the API cannot enumerate them for it to check.

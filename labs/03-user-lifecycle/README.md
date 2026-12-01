@@ -41,7 +41,7 @@ Create and manage a user account in Okta end to end: onboarding, profile and cus
 
 - Create a user through **Directory > People > Add person** and verify it in the directory
 - Add a **custom profile attribute** in Profile Editor, and why a schema-only attribute with no populated value doesn't actually demonstrate anything
-- Update a user's profile and watch Okta's **dynamic group rule engine** react automatically — the same `profile`-attribute mechanism used in this portfolio's [Group Access Management lab](Group%20Access%20Management%20-Okta.md) and [Lifecycle & Provisioning lab](Okta%20Lifecycle%20Management%20and%20Provisioning%20Lab.md)
+- Update a user's profile and watch Okta's **dynamic group rule engine** react automatically — the same `profile`-attribute mechanism used in this portfolio's [Group Access Management lab](../02-group-access/README.md) and [Lifecycle & Provisioning lab](../04-lifecycle-provisioning/README.md)
 - Perform an admin-initiated **password reset** and understand one-time password mode
 - Walk the full status lifecycle on a real user: **active → suspended → reactivated → deactivated**, and what each transition does and doesn't change
 - Use the **System Log** to verify, after the fact, that every one of the above actions actually happened — including an automated event you didn't trigger directly
@@ -129,13 +129,13 @@ Go to **Directory → Profile Editor → User (default) → Add Attribute** and 
 
 1. In Profile Editor, opened the attribute and changed **Display name** to `Badge Number` with a description (`Physical access badge ID issued at onboarding`). The **variable name** (`Jasonstewart`) can't be changed after creation — Okta locks it — so it stays as the internal name while the display name and description now describe what it actually is.
 
-<img width="1456" height="839" alt="Badge Number attribute renamed in Profile Editor" src="images-user-lifecycle/01-badge-number-attribute-renamed.jpg" />
+<img width="1456" height="839" alt="Badge Number attribute renamed in Profile Editor" src="images/01-badge-number-attribute-renamed.jpg" />
 
 2. On Jason Stewart's profile, set **Badge Number** to `BADGE-10492`, **Employee number** to `E-10492`, and **Department** to `IT` — giving the attribute (and two existing base attributes that were also sitting empty) an actual value for the first time.
 
-<img width="1456" height="839" alt="Jason Stewart profile with Employee number, Department, and Badge Number populated" src="images-user-lifecycle/02-profile-updated-department-badge.jpg" />
+<img width="1456" height="839" alt="Jason Stewart profile with Employee number, Department, and Badge Number populated" src="images/02-profile-updated-department-badge.jpg" />
 
-Setting `Department = IT` immediately triggered this org's existing `JML-Role-IT` dynamic group rule — Jason Stewart was added to that group automatically, one second after the profile save, with no manual group-assignment step. This is confirmed directly in [Step 9](#step-9-monitor-the-system-log)'s System Log capture, and it's the same group-rule mechanism documented in depth in this portfolio's [Lifecycle & Provisioning lab](Okta%20Lifecycle%20Management%20and%20Provisioning%20Lab.md#step-2-dynamic-group-rule-entitlement-assignment).
+Setting `Department = IT` immediately triggered this org's existing `JML-Role-IT` dynamic group rule — Jason Stewart was added to that group automatically, one second after the profile save, with no manual group-assignment step. This is confirmed directly in [Step 9](#step-9-monitor-the-system-log)'s System Log capture, and it's the same group-rule mechanism documented in depth in this portfolio's [Lifecycle & Provisioning lab](../04-lifecycle-provisioning/README.md#step-2-dynamic-group-rule-entitlement-assignment).
 
 ### Step 5: Reset the user's password
 
@@ -155,13 +155,13 @@ The original lab never demonstrated this, despite listing "user updates and main
 
 1. **More Actions → Suspend.** Sign-in is blocked immediately; nothing else about the account changes.
 
-<img width="1456" height="839" alt="Jason Stewart status showing Suspended with an Activate button" src="images-user-lifecycle/03-suspended-status.jpg" />
+<img width="1456" height="839" alt="Jason Stewart status showing Suspended with an Activate button" src="images/03-suspended-status.jpg" />
 
 2. **Activate** (the button Okta shows for a suspended user) reverses it. Verified directly: after reactivating, the account returned to the exact same "Password reset — one-time password mode" status it was in before the suspend, confirming suspend/unsuspend is non-destructive to whatever state preceded it.
 
 ### Step 8: Deactivate the user
 
-**More Actions → Deactivate**, then confirm. This is offboarding: app access and group memberships are revoked, but the profile is kept for audit purposes (contrast with *delete*, covered in the [Lifecycle & Provisioning lab](Okta%20Lifecycle%20Management%20and%20Provisioning%20Lab.md#step-4-deprovisioning-edge-cases-suspend-vs-deactivate-vs-delete), which is permanent).
+**More Actions → Deactivate**, then confirm. This is offboarding: app access and group memberships are revoked, but the profile is kept for audit purposes (contrast with *delete*, covered in the [Lifecycle & Provisioning lab](../04-lifecycle-provisioning/README.md#step-4-deprovisioning-edge-cases-suspend-vs-deactivate-vs-delete), which is permanent).
 
 <img width="479" height="226" alt="deactivate" src="https://github.com/user-attachments/assets/74591b64-0f0b-4080-9039-64f855688e75" />
 
@@ -171,7 +171,7 @@ The original lab never demonstrated this, despite listing "user updates and main
 
 Go to **Reports → System Log** and filter on the user. Verify the actions above actually happened — don't just assume the console click worked.
 
-<img width="1456" height="839" alt="System Log showing Update user profile, automatic group rule assignment, Suspend, Clear user session, and Unsuspend events for Jason Stewart" src="images-user-lifecycle/04-system-log-live-events.jpg" />
+<img width="1456" height="839" alt="System Log showing Update user profile, automatic group rule assignment, Suspend, Clear user session, and Unsuspend events for Jason Stewart" src="images/04-system-log-live-events.jpg" />
 
 This capture is from re-verifying this document: it shows the **Update user profile** event from Step 4, followed one second later by an **Add user to group membership** event with actor `Okta System (SystemPrincipal)` — that's the `JML-Role-IT` dynamic group rule firing on its own, not a manual assignment — followed by the **Suspend**, **Clear user session**, and **Unsuspend** events from Step 7. Each event's actor, target, and SUCCESS/FAILURE outcome is exactly what you'd pull for an access-review or incident-investigation audit trail.
 
@@ -217,7 +217,7 @@ This capture is from re-verifying this document: it shows the **Update user prof
 
 - **Automate onboarding:** recreate Steps 1–4 with the Okta API or Okta Workflows instead of console clicks, and compare effort/auditability
 - **Enumerated custom attribute:** redo Step 4 using the "Define enumerated list of values" option (e.g., a `Clearance Level` attribute) instead of a free-text string
-- **Tie Badge Number to a downstream system:** push it through SCIM to a physical-access-control app, using the same pattern as the [Lifecycle & Provisioning lab](Okta%20Lifecycle%20Management%20and%20Provisioning%20Lab.md)
+- **Tie Badge Number to a downstream system:** push it through SCIM to a physical-access-control app, using the same pattern as the [Lifecycle & Provisioning lab](../04-lifecycle-provisioning/README.md)
 - **Scheduled access reviews:** build a report or Workflow that flags users with a populated custom attribute but no matching group membership, to catch the exact gap this revision found
 - **Log streaming:** forward the events from Step 9 to a SIEM via Okta's Log Streaming instead of reading the System Log UI by hand
 
@@ -227,7 +227,7 @@ This capture is from re-verifying this document: it shows the **Update user prof
 - Okta: [Add custom user profile attributes](https://help.okta.com/oie/en-us/content/topics/users-groups-profiles/usgp-add-custom-user-profile-attributes.htm)
 - Okta: [Reset a user's password](https://help.okta.com/oie/en-us/content/topics/users-groups-profiles/usgp-reset-user-password.htm)
 - Okta: [About the System Log](https://help.okta.com/oie/en-us/content/topics/reports/topic-system-log.htm)
-- This repo: [Group Access Management lab](Group%20Access%20Management%20-Okta.md) and [Lifecycle & Provisioning lab](Okta%20Lifecycle%20Management%20and%20Provisioning%20Lab.md) for the dynamic group rule mechanism referenced in Step 4
+- This repo: [Group Access Management lab](../02-group-access/README.md) and [Lifecycle & Provisioning lab](../04-lifecycle-provisioning/README.md) for the dynamic group rule mechanism referenced in Step 4
 
 ---
 

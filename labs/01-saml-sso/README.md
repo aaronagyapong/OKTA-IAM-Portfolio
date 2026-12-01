@@ -91,7 +91,7 @@ The Service Provider publishes its own metadata, so you copy two values from it 
 | Attribute: `lastName` | `user.profile.lastName` | |
 | Attribute: `email` | `user.profile.email` | |
 
-SP metadata: <https://sptest.iamshowcase.com/testsp_metadata.xml> (see also the [instructions page](https://sptest.iamshowcase.com/instructions)). A copy of these values lives in [`config/saml-settings.md`](config/saml-settings.md).
+SP metadata: <https://sptest.iamshowcase.com/testsp_metadata.xml> (see also the [instructions page](https://sptest.iamshowcase.com/instructions)). A copy of these values lives in [`saml-settings-reference.md`](saml-settings-reference.md).
 
 > **Note:** Many older guides use `samltest.id` as the test SP. That service has been shut down and the domain is now parked, so do not point real assertions at it.
 

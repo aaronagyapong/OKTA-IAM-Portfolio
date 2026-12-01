@@ -1,4 +1,6 @@
-# Okta Lifecycle Management & Provisioning Lab
+# Okta Lifecycle Management & Provisioning Lab -- Quickstart
+
+> For the full walkthrough with architecture diagram and annotated output, see [`README.md`](README.md). This page is the condensed command reference.
 
 Hands-on automation for three pieces of IAM lifecycle work that build on top
 of [Joiner-Mover-Leaver automation](https://github.com/aaronagyapong/OKTA-JML-AUTOMATION):
@@ -101,7 +103,9 @@ org:
 
 ## Repo layout
 ```
-lifecycle-provisioning-lab/
+labs/04-lifecycle-provisioning/
+├── README.md                      # full walkthrough (architecture diagram, step-by-step output)
+├── QUICKSTART.md                  # this file
 ├── mock/mock_okta.py              # local stand-in for the Okta Users/Groups/Rules APIs
 ├── scim-app/scim_server.py        # the "custom downstream app" being provisioned into
 ├── scripts/

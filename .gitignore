@@ -3,6 +3,6 @@ __pycache__/
 .DS_Store
 
 # Okta + PowerShell lab: generated at run time, never checked in
-/reports/
-/backups/
-/keys/
+labs/05-powershell-automation/reports/
+labs/05-powershell-automation/backups/
+labs/05-powershell-automation/keys/

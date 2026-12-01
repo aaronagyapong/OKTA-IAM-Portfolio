@@ -42,7 +42,7 @@ Model three business-aligned groups in Okta, use them to control application acc
 - Assign an application to a group so every current and future member inherits access automatically
 - Read and interpret a group's **People**, **Applications**, and **Admin roles** tabs
 - Delegate a *standard admin role* to a group instead of to individual users, and constrain it to specific resources (the group's members only get admin rights over what you scope them to — not the whole org)
-- Tell apart two different ways Okta keeps a group populated: **manual assignment** (this lab) vs. **dynamic group rules** (attribute-based, covered in the [lifecycle lab](Okta%20Lifecycle%20Management%20and%20Provisioning%20Lab.md))
+- Tell apart two different ways Okta keeps a group populated: **manual assignment** (this lab) vs. **dynamic group rules** (attribute-based, covered in the [lifecycle lab](../04-lifecycle-provisioning/README.md))
 
 ## Architecture
 
@@ -119,7 +119,7 @@ Confirm all three groups appear in **Directory > Groups** before moving on.
 
 1. Open **IT Administrators & Developers**.
 2. On the **People** tab, click **Assign people**.
-3. Add a user (this lab uses **Jason Stewart**, seeded by the [User Lifecycle Management lab](User%20Lifecycle%20Management%20Okta.MD)).
+3. Add a user (this lab uses **Jason Stewart**, seeded by the [User Lifecycle Management lab](../03-user-lifecycle/README.md)).
 
 <img width="1364" height="653" alt="Assign people dialog for IT Administrators & Developers" src="https://github.com/user-attachments/assets/ce9d17d4-1977-442d-ad78-8a02224b7b6f" />
 
@@ -156,20 +156,20 @@ Open each group, click **Actions > Edit**, and fill in the **Description** field
 - `Finance and Accounting` → **John Peterson**
 - `Administrators and User` → **Michael Fowler**
 
-<img width="1456" height="839" alt="Finance and Accounting group People tab showing John Peterson and the new description" src="images-group-access/02-finance-accounting-people.jpg" />
+<img width="1456" height="839" alt="Finance and Accounting group People tab showing John Peterson and the new description" src="images/02-finance-accounting-people.jpg" />
 
-<img width="1456" height="839" alt="Administrators and User group People tab showing Michael Fowler and the new description" src="images-group-access/04-administrators-and-user-people.jpg" />
+<img width="1456" height="839" alt="Administrators and User group People tab showing Michael Fowler and the new description" src="images/04-administrators-and-user-people.jpg" />
 
 **5c. Assign an application to each group.**
 
 - `Finance and Accounting` → **Okta Workflows OAuth** (a distinct app from the one IT uses, so the two groups are clearly scoped differently)
 - `Administrators and User` → **Okta Workflows** (the same app the IT group uses — a common, realistic pattern: several groups sharing one collaboration/automation tool, each for its own reason)
 
-<img width="1456" height="839" alt="Finance and Accounting group Applications tab showing Okta Workflows OAuth assigned" src="images-group-access/03-finance-accounting-applications.jpg" />
+<img width="1456" height="839" alt="Finance and Accounting group Applications tab showing Okta Workflows OAuth assigned" src="images/03-finance-accounting-applications.jpg" />
 
-<img width="1456" height="839" alt="Administrators and User group Applications tab showing Okta Workflows assigned" src="images-group-access/05-administrators-and-user-applications.jpg" />
+<img width="1456" height="839" alt="Administrators and User group Applications tab showing Okta Workflows assigned" src="images/05-administrators-and-user-applications.jpg" />
 
-> Why not reuse the `Lab - SAML SSO` app from the [SAML SSO lab](OKTA%20SAML%202.0%20SSO.md) here? That lab's own clean-up step removes its assignments and deactivates the app — borrowing it for this lab would mean one lab's teardown silently breaks another lab's documented state. `Okta Workflows` and `Okta Workflows OAuth` are built-in platform apps with no lab-specific lifecycle, so they're safe to reuse across labs in this repo.
+> Why not reuse the `Lab - SAML SSO` app from the [SAML SSO lab](../01-saml-sso/README.md) here? That lab's own clean-up step removes its assignments and deactivates the app — borrowing it for this lab would mean one lab's teardown silently breaks another lab's documented state. `Okta Workflows` and `Okta Workflows OAuth` are built-in platform apps with no lab-specific lifecycle, so they're safe to reuse across labs in this repo.
 
 ### Step 6: Delegate scoped admin rights with a group-based admin role
 
@@ -183,7 +183,7 @@ Open each group, click **Actions > Edit**, and fill in the **Description** field
 6. Search for and add **Finance and Accounting**, then **Confirm**.
 7. Click **Save Changes**. Expect a step-up verification prompt (passkey/MFA) — granting admin rights is a sensitive action and Okta re-checks the session before committing it.
 
-<img width="1456" height="839" alt="Administrators and User group Admin roles tab showing Help Desk Administrator scoped to Finance and Accounting" src="images-group-access/06-administrators-and-user-admin-roles.jpg" />
+<img width="1456" height="839" alt="Administrators and User group Admin roles tab showing Help Desk Administrator scoped to Finance and Accounting" src="images/06-administrators-and-user-admin-roles.jpg" />
 
 Every member of `Administrators and User` (currently Michael Fowler) can now reset passwords, unlock accounts, and perform other help-desk actions **only for members of `Finance and Accounting`** — not for the whole org, and not for `IT Administrators & Developers`. Okta also auto-assigns the **Okta Admin Console** app to the group so its members can actually reach the console they now have partial rights in; that's why the group's application count goes up even though you only explicitly assigned one app.
 
@@ -191,9 +191,9 @@ Every member of `Administrators and User` (currently Michael Fowler) can now res
 
 Back on **Directory > Groups**, all three groups now show real people and application counts instead of zeros.
 
-<img width="1456" height="839" alt="Groups list showing people and application counts for all three groups" src="images-group-access/01-groups-list-final.jpg" />
+<img width="1456" height="839" alt="Groups list showing people and application counts for all three groups" src="images/01-groups-list-final.jpg" />
 
-<img width="1456" height="839" alt="IT Administrators & Developers People tab showing Jason Stewart" src="images-group-access/07-it-administrators-developers-people.jpg" />
+<img width="1456" height="839" alt="IT Administrators & Developers People tab showing Jason Stewart" src="images/07-it-administrators-developers-people.jpg" />
 
 ---
 
@@ -201,7 +201,7 @@ Back on **Directory > Groups**, all three groups now show real people and applic
 
 This lab uses **manual, direct** group-to-app and group-to-admin-role assignment: a human put Jason Stewart, John Peterson, and Michael Fowler into their groups by hand. That's the right tool when membership is small, stable, and decided case-by-case (a help-desk delegation, a one-off admin grant).
 
-The alternative is a **dynamic group rule**: Okta evaluates a condition against user profile attributes (e.g. `profile.department == "Finance"`) and adds matching users to a group automatically, with no manual step. This org already has three such rules from a separate project — `JML Rule - Clinical`, `JML Rule - Finance`, `JML Rule - IT` (visible under **Directory > Groups > Rules**) — which populate the `JML-Role-*` groups used in the [Joiner-Mover-Leaver automation](https://github.com/aaronagyapong/OKTA-JML-AUTOMATION) project. The [Lifecycle Management and Provisioning lab](Okta%20Lifecycle%20Management%20and%20Provisioning%20Lab.md) in this repo builds and activates one of these rules end to end via the API, and explains **Group Push** (the console-only feature that mirrors a group's membership into a downstream app) as a third option alongside rules and manual assignment.
+The alternative is a **dynamic group rule**: Okta evaluates a condition against user profile attributes (e.g. `profile.department == "Finance"`) and adds matching users to a group automatically, with no manual step. This org already has three such rules from a separate project — `JML Rule - Clinical`, `JML Rule - Finance`, `JML Rule - IT` (visible under **Directory > Groups > Rules**) — which populate the `JML-Role-*` groups used in the [Joiner-Mover-Leaver automation](https://github.com/aaronagyapong/OKTA-JML-AUTOMATION) project. The [Lifecycle Management and Provisioning lab](../04-lifecycle-provisioning/README.md) in this repo builds and activates one of these rules end to end via the API, and explains **Group Push** (the console-only feature that mirrors a group's membership into a downstream app) as a third option alongside rules and manual assignment.
 
 Rule of thumb: reach for a group rule when membership should track an attribute you already trust (department, title, cost center); use manual assignment — as in this lab — when a human is the source of truth for who belongs.
 
@@ -242,10 +242,10 @@ Removing the admin role assignment first avoids leaving a dangling delegated-adm
 
 ## Extension ideas
 
-- **Add a group rule:** convert one of these three groups to be populated by a `profile.department` rule instead of manual assignment, and compare the two approaches side by side (see the [Lifecycle Management and Provisioning lab](Okta%20Lifecycle%20Management%20and%20Provisioning%20Lab.md) for the API-driven version)
+- **Add a group rule:** convert one of these three groups to be populated by a `profile.department` rule instead of manual assignment, and compare the two approaches side by side (see the [Lifecycle Management and Provisioning lab](../04-lifecycle-provisioning/README.md) for the API-driven version)
 - **Nested delegation:** add a second group scoped to `Group Membership Administrator` instead of `Help Desk Administrator`, so one team can manage who's *in* a group without being able to reset anyone's password
 - **Group Push:** mirror `Finance and Accounting`'s membership into a downstream SCIM app's own group object (see `docs/group-push-notes.md` in the lifecycle lab)
-- **Automate it:** reproduce Steps 1, 3-6 with the Okta API (group create, `PUT /api/v1/groups/{id}/apps/{appId}`, and the Role Assignment API) instead of the console, following the pattern in [`Okta-Automation-Powershell.md`](Okta-Automation-Powershell.md)
+- **Automate it:** reproduce Steps 1, 3-6 with the Okta API (group create, `PUT /api/v1/groups/{id}/apps/{appId}`, and the Role Assignment API) instead of the console, following the pattern in the [PowerShell automation lab](../05-powershell-automation/README.md)
 - **Audit it:** run `Invoke-OktaGroupAudit.ps1` from the PowerShell automation lab against this org and see these three groups show up in its findings
 
 ## References

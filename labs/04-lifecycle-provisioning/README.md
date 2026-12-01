@@ -11,7 +11,7 @@ Automate three pieces of identity lifecycle work that sit on top of Joiner-Mover
 | **Difficulty** | Intermediate |
 | **Cost** | Free |
 
-Full working code: [`lifecycle-provisioning-lab/`](lifecycle-provisioning-lab/)
+Full working code & command reference: [`QUICKSTART.md`](QUICKSTART.md)
 
 ---
 
@@ -73,7 +73,7 @@ The mock in this repo (`mock/mock_okta.py`) implements the same group-rule, life
 
 ## Prerequisites
 
-- Python 3.9+ (verified on 3.13) and `pip install -r lifecycle-provisioning-lab/requirements.txt` (`flask`, `requests`)
+- Python 3.9+ (verified on 3.13) and `pip install -r requirements.txt` (`flask`, `requests`)
 - Nothing else for Lab A — it runs entirely against the local mock, no Okta account needed
 - For Lab B (optional, real org): an Okta org with Admin Console access and permission to create an API token. The **Okta Integrator Free Plan** works: <https://developer.okta.com/signup/>
 - For the full SCIM-push half of Lab B: a way to expose `scim-app/scim_server.py` publicly (for example `ngrok`), since Okta's provisioning engine needs a reachable URL to call — not required for the group-rule or lifecycle halves of Lab B
@@ -100,7 +100,7 @@ The mock in this repo (`mock/mock_okta.py`) implements the same group-rule, life
 ### Step 1: Start the local environment
 
 ```bash
-cd lifecycle-provisioning-lab
+# from this folder (labs/04-lifecycle-provisioning/)
 pip install -r requirements.txt
 ./run_lab_a.sh
 ```
@@ -195,7 +195,7 @@ Okta's delete guardrail was confirmed directly: the API rejected the delete atte
 
 ### Step 5: Group Push vs. Group Rules
 
-Group Push (mirroring an Okta group's membership into a matching group inside a downstream app) is a console-configured, per-app feature with no general-purpose API — unlike group rules, which are fully API-driven. That distinction, plus how a custom SCIM app actually receives membership changes (`PATCH` on `/scim/v2/Groups/{id}`), is written up in full in [`lifecycle-provisioning-lab/docs/group-push-notes.md`](lifecycle-provisioning-lab/docs/group-push-notes.md), including the manual console steps for the cases where Group Push does apply.
+Group Push (mirroring an Okta group's membership into a matching group inside a downstream app) is a console-configured, per-app feature with no general-purpose API — unlike group rules, which are fully API-driven. That distinction, plus how a custom SCIM app actually receives membership changes (`PATCH` on `/scim/v2/Groups/{id}`), is written up in full in [`docs/group-push-notes.md`](docs/group-push-notes.md), including the manual console steps for the cases where Group Push does apply.
 
 ### Step 6: Run it against a real Okta org (Lab B)
 
@@ -272,7 +272,7 @@ This org (`integrator-5832766.okta.com`, Integrator Free Plan) already carries r
 
 ## Extension ideas
 
-- **Group Push, for real:** install an OIN app that supports Push Groups and walk the console steps in [`group-push-notes.md`](lifecycle-provisioning-lab/docs/group-push-notes.md) end to end against this org
+- **Group Push, for real:** install an OIN app that supports Push Groups and walk the console steps in [`group-push-notes.md`](docs/group-push-notes.md) end to end against this org
 - **Scheduled deprovisioning:** wrap `deprovisioning_lifecycle.py`'s lifecycle calls in a scheduled job keyed off an HR feed's termination date, instead of a one-off script run
 - **Multiple group rules with precedence:** add a second rule (e.g. `title`-based) and observe how Okta orders and resolves overlapping rule matches
 - **SCIM error handling:** make `scim_server.py` return a realistic 409/429 and extend `scim_push_demo.py` to retry, matching `okta_client.py`'s pattern
@@ -285,7 +285,7 @@ This org (`integrator-5832766.okta.com`, Integrator Free Plan) already carries r
 - Okta: [Lifecycle Management overview](https://help.okta.com/oie/en-us/content/topics/users-groups-profiles/usgp-lifecycle-overview.htm)
 - Okta: [SCIM provisioning](https://developer.okta.com/docs/concepts/scim/)
 - Okta Developer: [Users API — lifecycle operations](https://developer.okta.com/docs/reference/api/users/#lifecycle-operations)
-- This repo: [`lifecycle-provisioning-lab/README.md`](lifecycle-provisioning-lab/README.md) for the full script-by-script reference, and [`group-push-notes.md`](lifecycle-provisioning-lab/docs/group-push-notes.md) for the Group Push deep dive
+- This repo: [`QUICKSTART.md`](QUICKSTART.md) for the full script-by-script reference, and [`group-push-notes.md`](docs/group-push-notes.md) for the Group Push deep dive
 
 ---
 
