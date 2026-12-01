@@ -1,0 +1,5 @@
+login,department,action
+user001@lab.local,Finance,
+user002@lab.local,IT,
+user003@lab.local,,suspend
+user999@lab.local,Operations,
