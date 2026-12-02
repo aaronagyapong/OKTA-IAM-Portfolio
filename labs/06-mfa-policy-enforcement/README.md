@@ -207,13 +207,70 @@ python3 scripts/setup_enrollment_policy.py
 python3 scripts/setup_mfa_policy.py
 ```
 
+What follows is the console side of that same walkthrough, captured live against this portfolio's own org (`wgu-integrator-5832766`, Integrator Free Plan) on 2026-12-01 — not reused stock screenshots, and not the mock.
+
+#### Screenshot 1: Admin Console home
+
+Confirms the org and the 10-active-user cap (6/10 at capture time) — the same free-tier org used by this portfolio's other labs.
+
+<img width="1456" alt="Admin Console home" src="images/01-admin-console-home.jpg" />
+
+#### Screenshot 2: Security &gt; Authenticators &gt; Setup
+
+Baseline state before this lab touches anything: Email, Okta Verify, Passkey (FIDO2 WebAuthn), and Password are all already **Active** in this org from earlier labs.
+
+<img width="1456" alt="Authenticators Setup tab" src="images/02-authenticators-setup.jpg" />
+
+#### Screenshot 3: A real validation error — Email Enrollment Policy
+
+Setting Email's Enrollment to **Required** in the Authenticator Enrollment Policy and saving produced a genuine validation error, not a scripted one: Email's legacy "Used for" setting was still **Recovery in password policy rules**, and Okta won't let an authenticator be required for enrollment while it's scoped to recovery-only.
+
+<img width="1456" alt="Email enrollment validation error" src="images/03-enrollment-policy-validation-error.jpg" />
+
+#### Screenshot 4: The fix — Authenticators &gt; Setup &gt; Email &gt; Used for (legacy)
+
+Fixed at the source: **Security > Authenticators > Setup**, Email's **Actions ▾ > Edit**, switching "Used for (legacy)" from *Recovery in password policy rules* to *Authentication and recovery*.
+
+<img width="1456" alt="Email authenticator Used for legacy setting changed to Authentication and recovery" src="images/04-email-authenticator-used-for-fix.jpg" />
+
+#### Screenshot 5: Enrollment Policy, saved successfully
+
+Back in the Default Enrollment Policy's Edit modal, Email now accepts **Required**. Final state: Email and Password required, Okta Verify and Passkey optional.
+
+<img width="1456" alt="Enrollment policy with Email and Password required" src="images/05-enrollment-policy-email-required.jpg" />
+
+#### Screenshot 6: Security &gt; Authentication Policies &gt; App sign-in policies &gt; Create policy
+
+`Lab MFA Policy`, described as requiring password + another factor for the Okta Workflows app — this portfolio's existing safe-to-reuse platform app (see [Group Access Management lab](../02-group-access/README.md)) rather than a new throwaway one.
+
+<img width="1456" alt="Create policy dialog for Lab MFA Policy" src="images/06-create-lab-mfa-policy.jpg" />
+
+#### Screenshot 7: Auto-generated Catch-all Rule
+
+A real discrepancy from the originally-planned manual walkthrough: Okta's modern Identity Engine console **auto-generates** a Catch-all Rule requiring any 2 factor types the moment a new Authentication Policy is created — no separate "Add Rule" step was needed here, unlike the older manual flow this lab was modeled on.
+
+<img width="1456" alt="Lab MFA Policy Catch-all Rule requiring 2 factor types" src="images/07-lab-mfa-policy-catchall-rule.jpg" />
+
+#### Screenshot 8: Assigning the app — step-up authentication required
+
+Adding Okta Workflows to the policy's Apps tab is itself a protected action: Okta demanded step-up verification (a passkey challenge, in a separate tab) before letting the assignment go through — the same step-up pattern that protects admin-role grants.
+
+<img width="1456" alt="Add Apps to this Policy modal, Okta Workflows added after step-up verification" src="images/08-add-okta-workflows-step-up.jpg" />
+
+#### Screenshot 9: Confirmed — app assigned
+
+After step-up approval: "1 application is assigned to the policy," with Okta Workflows listed on the Apps tab.
+
+<img width="1456" alt="Lab MFA Policy Apps tab showing Okta Workflows assigned" src="images/09-lab-mfa-policy-apps-assigned.jpg" />
+
 Against the real org, the console steps line up one-to-one with the scripts above:
 
 1. **Security > Authenticators** — enable Okta Verify (push + TOTP) and Email Authentication.
-2. **Security > Authenticators > Enrollment** — edit the default policy: Okta Verify optional, Email required, minimum 1.
-3. **Security > Authentication Policies** — add a policy, add a rule requiring password + another factor, and assign it to a single test app rather than clicking **Set as Default**. Promote it to the org default only after confirming enrollment works for at least one real account — this org already carries three real users from this portfolio's other labs (Jason Stewart, John Peterson, Michael Fowler), so there's no need to create new ones to test with.
-4. **Your name (top right) > Settings > Extra Verification** — enroll Okta Verify on your own admin account, then open an incognito window and sign in to the test app to see the push prompt fire for real.
-5. **Reports > System Log** — filter for `mfa.challenge.verify` to confirm the event this lab's mock reproduces in Step 4 above.
+2. **Security > Authenticators > Enrollment** — edit the default policy: Email required, Okta Verify and Passkey optional (Screenshots 3–5 show the real "Used for (legacy)" wrinkle this hit and its fix).
+3. **Security > Authentication Policies > App sign-in policies** — create a policy and assign it to a single test app rather than the org default. The console auto-generates a 2FA-requiring Catch-all Rule on creation (Screenshot 7), so no manual rule-authoring step is needed. Promote it to the org default only after confirming enrollment works for at least one real account — this org already carries three real users from this portfolio's other labs (Jason Stewart, John Peterson, Michael Fowler), so there's no need to create new ones to test with.
+4. Assigning an app to the policy is a protected action requiring step-up authentication (Screenshot 8) — Okta asks for a fresh passkey/biometric check before the assignment completes.
+5. **Your name (top right) > Settings > Extra Verification** — enroll Okta Verify on your own admin account, then open an incognito window and sign in to the test app to see the push prompt fire for real.
+6. **Reports > System Log** — filter for `mfa.challenge.verify` to confirm the event this lab's mock reproduces in Step 4 above.
 
 ---
 
@@ -227,6 +284,8 @@ Against the real org, the console steps line up one-to-one with the scripts abov
 | `okta_client.py` exits immediately with a usage message | `OKTA_ORG_URL` / `OKTA_API_TOKEN` not set | Export both — see [Lab values at a glance](#lab-values-at-a-glance) for the mock's values, or [Step 5](#step-5-run-it-against-a-real-okta-org-lab-b) for the real org |
 | Real-org Okta Verify enrollment never shows a QR code | Enrolling from the same device/browser the Admin Console session is already in | Use **your name > Settings > Extra Verification** and scan with a second device's camera, or enroll from the End User Dashboard instead |
 | `429` from the real org | Okta API rate limit | `okta_client.py` already retries using `X-Rate-Limit-Reset`; if it still fails, slow down and re-run |
+| Enrollment Policy save fails: "you must first enable the email authenticator for authentication and recovery" | Email authenticator's legacy **Used for** setting is still *Recovery in password policy rules* | **Security > Authenticators > Setup**, Email's **Actions ▾ > Edit**, switch **Used for (legacy)** to *Authentication and recovery*, save, then retry the Enrollment Policy edit (see Screenshots 3–4 in [Step 5](#step-5-run-it-against-a-real-okta-org-lab-b)) |
+| Assigning an app to an Authentication Policy opens a new tab and seems to hang | This is a protected action requiring step-up authentication | Approve the passkey/biometric prompt in the new tab; the assignment completes once step-up succeeds and the verification tab closes itself |
 
 ## Security notes
 
@@ -273,4 +332,4 @@ Against the real org, the console steps line up one-to-one with the scripts abov
 
 ---
 
-*Lab built and verified on 2026-12-01.*
+*Lab built and verified on 2026-12-01. Lab B's screenshots (Step 5) were captured the same day, live against this portfolio's own Okta org — not mocked, not stock images.*
